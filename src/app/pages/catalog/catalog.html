@@ -1,0 +1,129 @@
+<section class="catalog">
+  <header class="hero">
+    <div class="hero__text">
+      <p class="eyebrow">Каталог · демо-данные</p>
+      <h1>Техника для учёбы и работы</h1>
+      <p class="hero__subtitle">
+        Смартфоны, ноутбуки, планшеты и аксессуары. Добавьте товары в корзину и оформите заказ — это
+        учебный магазин, оплата не проводится.
+      </p>
+    </div>
+
+    @if (promo(); as item) {
+      <a class="promo" [routerLink]="['/product', item.id]">
+        <span class="promo__label">Товар дня</span>
+        <img [src]="item.thumbnail" [alt]="item.title" />
+        <div class="promo__info">
+          <strong>{{ item.title }}</strong>
+          <span class="promo__price">
+            {{ item.price * (1 - item.discountPercentage / 100) | currency: 'USD' : 'symbol' : '1.0-2' }}
+          </span>
+        </div>
+      </a>
+    }
+  </header>
+
+  <form class="search" (ngSubmit)="onSearch()">
+    <input
+      type="search"
+      placeholder="Найти товар: смартфон, ноутбук, планшет…"
+      aria-label="Поиск по каталогу"
+      [ngModel]="searchDraft()"
+      (ngModelChange)="searchDraft.set($event)"
+      name="q"
+    />
+    <select
+      aria-label="Сортировка"
+      [ngModel]="sortBy()"
+      (ngModelChange)="onSort($event)"
+      name="sort"
+    >
+      @for (option of sortOptions; track option) {
+        <option [value]="option">{{ sortLabels[option] }}</option>
+      }
+    </select>
+    <button type="submit" class="primary-btn">Найти</button>
+  </form>
+
+  <div class="chips" role="group" aria-label="Фильтр по категории">
+    <button type="button" class="chip" [class.chip--active]="category() === null" (click)="onCategory(null)">
+      Все
+    </button>
+    @for (item of categories; track item.slug) {
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="category() === item.slug"
+        (click)="onCategory(item.slug)"
+      >
+        {{ item.name }}
+      </button>
+    }
+  </div>
+
+  @if (lastAdded(); as title) {
+    <div class="toast" role="status">Добавлено в корзину: {{ title }}</div>
+  }
+
+  @if (source() === 'fallback') {
+    <div class="notice" role="status">
+      Сервер каталога недоступен — показаны сохранённые демо-товары. Как только соединение
+      восстановится, загрузим полный каталог.
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="grid" aria-hidden="true">
+      @for (skeleton of [1, 2, 3, 4, 5, 6, 7, 8]; track skeleton) {
+        <div class="skeleton"></div>
+      }
+    </div>
+    <p class="visually-hidden">Загружаем товары…</p>
+  } @else if (error(); as message) {
+    <div class="state state--error">
+      <h2>Не получилось загрузить каталог</h2>
+      <p>{{ message }}</p>
+      <button type="button" class="primary-btn" (click)="resetAll()">Попробовать снова</button>
+    </div>
+  } @else if (products().length === 0) {
+    <div class="state">
+      <h2>Ничего не найдено</h2>
+      <p>Попробуйте изменить запрос или выбрать другую категорию.</p>
+      <button type="button" class="primary-btn" (click)="resetAll()">Сбросить фильтры</button>
+    </div>
+  } @else {
+    <p class="results">Найдено товаров: {{ total() }}</p>
+
+    <div class="grid">
+      @for (product of products(); track product.id) {
+        <app-product-card [product]="product" (added)="onAdded($event)" />
+      }
+    </div>
+
+    @if (totalPages() > 1) {
+      <nav class="pagination" aria-label="Страницы каталога">
+        <button type="button" class="chip" [disabled]="page() === 1" (click)="goToPage(page() - 1)">
+          &#8592; Назад
+        </button>
+        @for (number of pages(); track number) {
+          <button
+            type="button"
+            class="chip"
+            [class.chip--active]="number === page()"
+            (click)="goToPage(number)"
+          >
+            {{ number }}
+          </button>
+        }
+        <button
+          type="button"
+          class="chip"
+          [disabled]="page() === totalPages()"
+          (click)="goToPage(page() + 1)"
+        >
+          Вперёд &#8594;
+        </button>
+      </nav>
+    }
+  }
+</section>

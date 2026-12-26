@@ -1,0 +1,155 @@
+<section class="checkout">
+  <header>
+    <p class="eyebrow">Оформление заказа</p>
+    <h1>Доставка и оплата</h1>
+  </header>
+
+  @if (cart.isEmpty()) {
+    <div class="state">
+      <h2>Корзина пуста</h2>
+      <p>Добавьте товары в корзину, чтобы оформить заказ.</p>
+      <a class="primary-btn" routerLink="/catalog">Перейти в каталог</a>
+    </div>
+  } @else {
+    <div class="checkout-layout">
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form-card">
+        <h2>Получатель</h2>
+
+        <div class="field-row">
+          <label class="field">
+            <span class="field__label">Имя и фамилия</span>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="Иван Иванов"
+              autocomplete="name"
+              [class.input--error]="showError('name')"
+            />
+            @if (showError('name')) {
+              <span class="field__error">Введите имя (минимум 2 символа)</span>
+            }
+          </label>
+
+          <label class="field">
+            <span class="field__label">Телефон</span>
+            <input
+              type="tel"
+              formControlName="phone"
+              placeholder="+7 999 123-45-67"
+              autocomplete="tel"
+              [class.input--error]="showError('phone')"
+            />
+            @if (showError('phone')) {
+              <span class="field__error">Введите телефон — минимум 10 цифр</span>
+            }
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Электронная почта</span>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            [class.input--error]="showError('email')"
+          />
+          @if (showError('email')) {
+            <span class="field__error">Введите корректный адрес почты</span>
+          }
+        </label>
+
+        <label class="field">
+          <span class="field__label">Адрес доставки</span>
+          <input
+            type="text"
+            formControlName="address"
+            placeholder="Город, улица, дом, квартира"
+            autocomplete="street-address"
+            [class.input--error]="showError('address')"
+          />
+          @if (showError('address')) {
+            <span class="field__error">Укажите адрес (минимум 5 символов)</span>
+          }
+        </label>
+
+        <fieldset class="group">
+          <legend>Способ доставки</legend>
+          @for (option of deliveryOptions; track option) {
+            <label class="radio-card" [class.radio-card--active]="form.controls.delivery.value === option">
+              <input type="radio" formControlName="delivery" [value]="option" />
+              <span class="radio-card__text">
+                <strong>{{ deliveryLabels[option] }}</strong>
+                <span>
+                  @if (option === 'pickup') {
+                    Бесплатно
+                  } @else if (cart.totals().subtotal >= freeFrom) {
+                    Бесплатно — заказ от {{ freeFrom | currency: 'USD' : 'symbol' : '1.0-0' }}
+                  } @else {
+                    {{ 15 | currency: 'USD' : 'symbol' : '1.0-0' }}
+                  }
+                </span>
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Способ оплаты</legend>
+          @for (option of paymentOptions; track option) {
+            <label class="radio-card" [class.radio-card--active]="form.controls.payment.value === option">
+              <input type="radio" formControlName="payment" [value]="option" />
+              <span class="radio-card__text">
+                <strong>{{ paymentLabels[option] }}</strong>
+              </span>
+            </label>
+          }
+        </fieldset>
+
+        <label class="field">
+          <span class="field__label">Комментарий <span class="field__hint">необязательно</span></span>
+          <textarea
+            formControlName="comment"
+            rows="3"
+            maxlength="300"
+            placeholder="Например, удобное время доставки"
+            [class.input--error]="showError('comment')"
+          ></textarea>
+          @if (showError('comment')) {
+            <span class="field__error">Не больше 300 символов</span>
+          }
+        </label>
+
+        <button type="submit" class="primary-btn submit-btn">Подтвердить заказ</button>
+        <p class="disclaimer">Это учебный проект: оплата не списывается, заказ сохраняется только в браузере.</p>
+      </form>
+
+      <aside class="summary">
+        <h2>Ваш заказ</h2>
+        <ul class="summary__list">
+          @for (item of cart.items(); track item.productId) {
+            <li>
+              <span>{{ item.title }} × {{ item.quantity }}</span>
+              <strong>{{ item.price * item.quantity | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+            </li>
+          }
+        </ul>
+
+        <dl class="summary__totals">
+          <div>
+            <dt>Товары</dt>
+            <dd>{{ cart.totals().subtotal | currency: 'USD' : 'symbol' : '1.0-2' }}</dd>
+          </div>
+          <div>
+            <dt>Доставка</dt>
+            <dd>{{ deliveryCost() | currency: 'USD' : 'symbol' : '1.0-2' }}</dd>
+          </div>
+          <div class="summary__grand">
+            <dt>К оплате</dt>
+            <dd>{{ grandTotal() | currency: 'USD' : 'symbol' : '1.0-2' }}</dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  }
+</section>

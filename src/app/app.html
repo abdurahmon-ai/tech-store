@@ -1,0 +1,37 @@
+<div class="app-shell">
+  <header class="app-bar">
+    <div class="app-bar__inner">
+      <a class="brand" routerLink="/catalog">
+        <span class="brand__mark" aria-hidden="true">TM</span>
+        <span class="brand__text">
+          <strong>ТехноМаркет</strong>
+          <span>демо-магазин на Angular</span>
+        </span>
+      </a>
+
+      <nav class="app-nav" aria-label="Основная навигация">
+        <a routerLink="/catalog" routerLinkActive="active">Каталог</a>
+        <a routerLink="/cart" routerLinkActive="active">Корзина</a>
+      </nav>
+
+      <button type="button" class="cart-btn" (click)="cart.toggleDrawer()">
+        Корзина
+        @if (cart.totals().count > 0) {
+          <span class="cart-btn__badge">{{ cart.totals().count }}</span>
+        }
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    Учебный проект · Angular + HttpClient + RxJS · корзина хранится в вашем браузере
+  </footer>
+</div>
+
+@if (cart.drawerOpen()) {
+  <app-cart-drawer />
+}

@@ -1,0 +1,41 @@
+<article class="product-card">
+  <a class="product-card__image" [routerLink]="['/product', product().id]">
+    <img
+      [src]="product().thumbnail"
+      [alt]="product().title"
+      loading="lazy"
+      [appImageFallback]="{ category: product().category, title: product().title }"
+    />
+    @if (product().discountPercentage > 0) {
+      <span class="discount-badge">−{{ product().discountPercentage.toFixed(0) }}%</span>
+    }
+  </a>
+
+  <div class="product-card__body">
+    <span class="product-card__category">{{ categoryName(product().category) }}</span>
+    <h3 class="product-card__title">
+      <a [routerLink]="['/product', product().id]">{{ product().title }}</a>
+    </h3>
+
+    <div class="product-card__rating">
+      <span aria-hidden="true">★</span>
+      {{ product().rating.toFixed(1) }}
+      <span class="muted">· в наличии {{ product().stock }} шт.</span>
+    </div>
+
+    <div class="product-card__prices">
+      <strong>{{ finalPrice(product()) | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+      @if (product().discountPercentage > 0) {
+        <s>{{ product().price | currency: 'USD' : 'symbol' : '1.0-2' }}</s>
+      }
+    </div>
+
+    <button type="button" class="add-btn" (click)="onAdd()">
+      @if (inCart() > 0) {
+        В корзине: {{ inCart() }} · добавить ещё
+      } @else {
+        В корзину
+      }
+    </button>
+  </div>
+</article>

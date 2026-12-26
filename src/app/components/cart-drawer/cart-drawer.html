@@ -1,0 +1,70 @@
+<div class="drawer-overlay" (click)="onClose()">
+  <aside
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Корзина"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="drawer__header">
+      <div>
+        <p class="eyebrow">Ваша корзина</p>
+        <h2>Товары ({{ cart.totals().count }})</h2>
+      </div>
+      <button type="button" class="icon-btn" aria-label="Закрыть корзину" (click)="onClose()">
+        &#10005;
+      </button>
+    </header>
+
+    @if (cart.isEmpty()) {
+      <div class="drawer__empty">
+        <p>Корзина пока пуста.</p>
+        <a class="ghost-btn" routerLink="/catalog" (click)="onClose()">Перейти в каталог</a>
+      </div>
+    } @else {
+      <ul class="drawer__list">
+        @for (item of cart.items(); track item.productId) {
+          <li class="drawer-item">
+            <img
+              class="drawer-item__image"
+              [src]="item.thumbnail"
+              [alt]="item.title"
+              [appImageFallback]="{ title: item.title }"
+            />
+            <div class="drawer-item__info">
+              <a class="drawer-item__title" [routerLink]="['/product', item.productId]" (click)="onClose()">
+                {{ item.title }}
+              </a>
+              <span class="drawer-item__meta">
+                {{ item.quantity }} × {{ item.price | currency: 'USD' : 'symbol' : '1.0-2' }}
+              </span>
+            </div>
+            <div class="drawer-item__controls">
+              <strong>{{ item.price * item.quantity | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+              <button
+                type="button"
+                class="icon-btn icon-btn--danger"
+                [attr.aria-label]="'Удалить ' + item.title"
+                title="Удалить товар"
+                (click)="cart.remove(item.productId)"
+              >
+                &#10005;
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <footer class="drawer__footer">
+        <div class="drawer-total">
+          <span>Итого</span>
+          <strong>{{ cart.totals().subtotal | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+        </div>
+        <p class="drawer__note">Доставка рассчитывается при оформлении заказа.</p>
+        <a class="primary-btn" routerLink="/cart" (click)="onClose()">Перейти в корзину</a>
+        <a class="ghost-btn" routerLink="/checkout" (click)="onClose()">Оформить заказ</a>
+        <button type="button" class="link-btn" (click)="cart.clear()">Очистить корзину</button>
+      </footer>
+    }
+  </aside>
+</div>

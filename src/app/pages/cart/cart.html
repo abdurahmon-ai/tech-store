@@ -1,0 +1,86 @@
+<section class="cart-page">
+  <header class="cart-header">
+    <p class="eyebrow">Корзина</p>
+    <h1>Ваши товары</h1>
+  </header>
+
+  @if (cart.isEmpty()) {
+    <div class="state">
+      <h2>Корзина пуста</h2>
+      <p>Добавьте товары из каталога — они появятся здесь.</p>
+      <a class="primary-btn" routerLink="/catalog">Перейти в каталог</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <div class="lines">
+        @for (line of lines(); track line.productId) {
+          <article class="line">
+            <a class="line__image" [routerLink]="['/product', line.productId]">
+              <img [src]="line.image" [alt]="line.title" [appImageFallback]="{ title: line.title }" />
+            </a>
+
+            <div class="line__info">
+              <a class="line__title" [routerLink]="['/product', line.productId]">{{ line.title }}</a>
+              <span class="line__price">{{ line.price | currency: 'USD' : 'symbol' : '1.0-2' }} за шт.</span>
+              <span class="line__stock">В наличии: {{ line.stock }} шт.</span>
+            </div>
+
+            <div class="line__quantity">
+              <button
+                type="button"
+                [attr.aria-label]="'Уменьшить количество ' + line.title"
+                (click)="cart.decrement(line.productId)"
+              >
+                −
+              </button>
+              <span>{{ line.quantity }}</span>
+              <button
+                type="button"
+                [attr.aria-label]="'Увеличить количество ' + line.title"
+                (click)="cart.increment(line.productId)"
+                [disabled]="line.quantity >= line.stock"
+              >
+                +
+              </button>
+            </div>
+
+            <div class="line__sum">
+              <strong>{{ line.lineTotal | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+              <button
+                type="button"
+                class="link-btn link-btn--danger"
+                [attr.aria-label]="'Удалить ' + line.title"
+                (click)="removeLine(line.productId)"
+              >
+                Удалить
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+
+      <aside class="summary">
+        <h2>Итого</h2>
+
+        <dl class="summary__rows">
+          <div>
+            <dt>Товары ({{ cart.totals().count }} шт.)</dt>
+            <dd>{{ cart.totals().subtotal | currency: 'USD' : 'symbol' : '1.0-2' }}</dd>
+          </div>
+          <div>
+            <dt>Доставка</dt>
+            <dd>рассчитаем при оформлении</dd>
+          </div>
+        </dl>
+
+        <p class="summary__note">
+          Курьером бесплатно при заказе от {{ freeDeliveryFrom | currency: 'USD' : 'symbol' : '1.0-0' }},
+          самовывоз — всегда бесплатно.
+        </p>
+
+        <a class="primary-btn summary__checkout" routerLink="/checkout">Перейти к оформлению</a>
+        <button type="button" class="link-btn" (click)="clearCart()">Очистить корзину</button>
+      </aside>
+    </div>
+  }
+</section>

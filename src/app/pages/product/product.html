@@ -1,0 +1,96 @@
+<section class="product-page">
+  <a class="back-link" routerLink="/catalog">&#8592; Назад в каталог</a>
+
+  @if (loading()) {
+    <div class="product-layout">
+      <div class="skeleton skeleton--image"></div>
+      <div class="skeleton skeleton--info"></div>
+    </div>
+  } @else if (error(); as message) {
+    <div class="state">
+      <h1>Не удалось открыть товар</h1>
+      <p>{{ message }}</p>
+      <a class="primary-btn" routerLink="/catalog">В каталог</a>
+    </div>
+  } @else if (product(); as item) {
+    <div class="product-layout">
+      <div class="gallery">
+        <div class="gallery__main">
+          <img
+            [src]="activeImage()"
+            [alt]="item.title"
+            [appImageFallback]="{ category: item.category, title: item.title }"
+          />
+        </div>
+        @if (item.images.length > 1) {
+          <div class="gallery__thumbs">
+            @for (image of item.images; track image) {
+              <button
+                type="button"
+                class="thumb"
+                [class.thumb--active]="image === activeImage()"
+                (click)="activeImage.set(image)"
+              >
+                <img
+                  [src]="image"
+                  [alt]="item.title"
+                  [appImageFallback]="{ category: item.category, title: item.title }"
+                />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="info">
+        <p class="eyebrow">{{ categoryName(item.category) }} @if (item.brand) { · {{ item.brand }} }</p>
+        <h1>{{ item.title }}</h1>
+
+        <div class="rating">
+          <span aria-hidden="true">★</span>
+          {{ item.rating.toFixed(1) }}
+          <span class="muted">· в наличии {{ item.stock }} шт.</span>
+        </div>
+
+        <div class="price">
+          <strong>{{ finalPrice(item) | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+          @if (item.discountPercentage > 0) {
+            <s>{{ item.price | currency: 'USD' : 'symbol' : '1.0-2' }}</s>
+            <span class="discount">−{{ item.discountPercentage.toFixed(0) }}%</span>
+          }
+        </div>
+
+        <p class="description">{{ item.description }}</p>
+
+        <div class="buy-row">
+          <div class="stepper" aria-label="Количество">
+            <button type="button" aria-label="Уменьшить количество" (click)="setQuantity(quantity() - 1)">−</button>
+            <input
+              type="number"
+              min="1"
+              [max]="item.stock"
+              [value]="quantity()"
+              aria-label="Количество товара"
+              (change)="onQuantityInput($event)"
+            />
+            <button type="button" aria-label="Увеличить количество" (click)="setQuantity(quantity() + 1)">+</button>
+          </div>
+
+          <button type="button" class="primary-btn" [disabled]="item.stock <= 0" (click)="addToCart()">
+            В корзину
+          </button>
+
+          @if (inCart() > 0) {
+            <span class="in-cart">Уже в корзине: {{ inCart() }} шт.</span>
+          }
+        </div>
+
+        <ul class="benefits">
+          <li>Бесплатная доставка курьером от $500</li>
+          <li>Возврат до 14 дней</li>
+          <li>Учебный магазин — оплата не проводится</li>
+        </ul>
+      </div>
+    </div>
+  }
+</section>

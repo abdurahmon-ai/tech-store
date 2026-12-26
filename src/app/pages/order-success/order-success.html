@@ -1,0 +1,75 @@
+@let order = cart.lastOrder();
+
+<section class="success">
+  @if (order; as current) {
+    <div class="success__mark" aria-hidden="true">&#10003;</div>
+    <p class="eyebrow">Заказ {{ current.id }}</p>
+    <h1>Спасибо! Заказ оформлен</h1>
+    <p class="success__subtitle">
+      Мы отправили уведомление на {{ current.customer.email }}. Это учебный магазин, поэтому
+      оплата не списана.
+    </p>
+
+    <div class="order-card">
+      <dl class="order-grid">
+        <div>
+          <dt>Номер заказа</dt>
+          <dd>{{ current.id }}</dd>
+        </div>
+        <div>
+          <dt>Дата</dt>
+          <dd>{{ current.createdAt | date: 'd MMMM yyyy, HH:mm' : '+0300' : 'ru-RU' }}</dd>
+        </div>
+        <div>
+          <dt>Получатель</dt>
+          <dd>{{ current.customer.name }}</dd>
+        </div>
+        <div>
+          <dt>Телефон</dt>
+          <dd>{{ current.customer.phone }}</dd>
+        </div>
+        <div class="order-grid__wide">
+          <dt>Адрес</dt>
+          <dd>{{ current.customer.address }}</dd>
+        </div>
+        <div>
+          <dt>Доставка</dt>
+          <dd>{{ deliveryLabels[current.customer.delivery] }}</dd>
+        </div>
+        <div>
+          <dt>Оплата</dt>
+          <dd>{{ paymentLabels[current.customer.payment] }}</dd>
+        </div>
+      </dl>
+
+      <ul class="order-lines">
+        @for (line of current.lines; track line.productId) {
+          <li>
+            <span>{{ line.title }} × {{ line.quantity }}</span>
+            <strong>{{ line.price * line.quantity | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+          </li>
+        }
+      </ul>
+
+      <div class="order-total">
+        <span>Товары</span>
+        <span>{{ current.totals.subtotal | currency: 'USD' : 'symbol' : '1.0-2' }}</span>
+        <span>Доставка</span>
+        <span>{{ current.totals.delivery | currency: 'USD' : 'symbol' : '1.0-2' }}</span>
+        <strong>Итого</strong>
+        <strong>{{ current.totals.grandTotal | currency: 'USD' : 'symbol' : '1.0-2' }}</strong>
+      </div>
+    </div>
+
+    <div class="success__actions">
+      <a class="primary-btn" routerLink="/catalog">Вернуться в каталог</a>
+      <a class="ghost-btn" routerLink="/cart">Открыть корзину</a>
+    </div>
+  } @else {
+    <div class="empty">
+      <h1>Заказ не найден</h1>
+      <p>Похоже, вы ещё не оформляли заказ. Начните с каталога.</p>
+      <a class="primary-btn" routerLink="/catalog">Перейти в каталог</a>
+    </div>
+  }
+</section>
